@@ -2,25 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101827">
   <title>My Game Collection</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b1220;
-      --panel: #121d2e;
-      --panel-hover: #1a2940;
-      --text: #edf3ff;
-      --muted: #9aabc3;
-      --accent: #69a7ff;
-      --border: #263750;
+      --bg: #0b1220; --panel: #121d2e; --hover: #1a2940;
+      --text: #edf3ff; --muted: #9aabc3; --accent: #69a7ff; --border: #263750;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 48px 20px;
+      margin: 0; min-height: 100vh; padding: 48px 20px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       color: var(--text);
       background: radial-gradient(circle at 15% 0%, rgba(62,116,205,.20), transparent 32rem), var(--bg);
@@ -41,11 +34,10 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 14px; }
     .game {
       display: flex; align-items: center; gap: 14px; min-height: 92px; padding: 17px;
-      border: 1px solid var(--border); border-radius: 16px;
-      background: rgba(18,29,46,.92); color: inherit; text-decoration: none;
-      transition: transform .16s ease, background .16s ease, border-color .16s ease;
+      border: 1px solid var(--border); border-radius: 16px; background: rgba(18,29,46,.92);
+      color: inherit; text-decoration: none; transition: transform .16s, background .16s, border-color .16s;
     }
-    .game:hover { transform: translateY(-3px); background: var(--panel-hover); border-color: #4779b7; }
+    .game:hover { transform: translateY(-3px); background: var(--hover); border-color: #4779b7; }
     .number {
       display: grid; place-items: center; flex: 0 0 44px; height: 44px;
       border-radius: 12px; background: #203653; color: #b9d7ff; font-weight: 800;
@@ -62,7 +54,7 @@
     <header>
       <div class="eyebrow">Game collection</div>
       <h1>Choose a game</h1>
-      <p class="intro">Games are detected automatically from this GitHub repository. Select a game to open it in a new tab.</p>
+      <p class="intro">Choose a game below. Each game opens in a new browser tab.</p>
     </header>
 
     <div class="toolbar">
@@ -71,113 +63,92 @@
     </div>
 
     <section class="grid" id="games" aria-label="Available games"></section>
-    <div class="message" id="message" role="status">Checking the repository for HTML games…</div>
+    <div class="message" id="message" role="status">Loading your game list…</div>
     <footer>Hosted with GitHub Pages</footer>
   </main>
 
   <script>
-    // Repository settings
-    const OWNER = "MartinRozario909";
-    const REPO = "COCOS-Creator-Game";
-    const BRANCH = "main";
-
     const grid = document.getElementById("games");
     const message = document.getElementById("message");
     const search = document.getElementById("search");
     const count = document.getElementById("count");
+    let gameCards = [];
 
-    function prettyName(folder) {
-      // Remove a leading number and punctuation, then make the name readable.
+    function displayName(folder) {
       return folder.replace(/^\d+[\s._-]*/, "").replace(/[-_]+/g, " ").trim() || folder;
     }
 
-    function renderGames(games) {
-      grid.replaceChildren();
-
-      games.sort((a, b) => {
-        const aNum = Number((a.folder.match(/^\d+/) || [])[0] || 0);
-        const bNum = Number((b.folder.match(/^\d+/) || [])[0] || 0);
-        return aNum - bNum || a.folder.localeCompare(b.folder);
-      });
-
-      for (const game of games) {
-        const link = document.createElement("a");
-        link.className = "game";
-        link.href = `https://${OWNER.toLowerCase()}.github.io/${REPO}/${game.htmlPath
-          .split("/").map(encodeURIComponent).join("/")}`;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-
-        const number = document.createElement("span");
-        number.className = "number";
-        number.textContent = (game.folder.match(/^\d+/) || ["🎮"])[0];
-
-        const details = document.createElement("span");
-        const name = document.createElement("span");
-        name.className = "game-name";
-        name.textContent = prettyName(game.folder);
-
-        const play = document.createElement("span");
-        play.className = "play";
-        play.textContent = "Open in new tab ↗";
-
-        details.append(name, play);
-        link.append(number, details);
-        grid.append(link);
+    function applySearch() {
+      const query = search.value.trim().toLowerCase();
+      let visible = 0;
+      for (const card of gameCards) {
+        const matches = card.dataset.search.includes(query);
+        card.hidden = !matches;
+        if (matches) visible++;
       }
-
-      search.disabled = false;
-      count.textContent = `${games.length} game${games.length === 1 ? "" : "s"} found`;
-      message.hidden = games.length > 0;
-      message.textContent = games.length ? "" : "No HTML games were found in the repository folders.";
-      search.addEventListener("input", () => {
-        const query = search.value.trim().toLowerCase();
-        let visible = 0;
-        for (const card of grid.querySelectorAll(".game")) {
-          const matches = card.textContent.toLowerCase().includes(query);
-          card.hidden = !matches;
-          if (matches) visible++;
-        }
-        count.textContent = `${visible} game${visible === 1 ? "" : "s"}`;
-        message.hidden = visible > 0;
-        message.textContent = visible ? "" : "No games match your search.";
-      });
+      count.textContent = `${visible} game${visible === 1 ? "" : "s"}`;
+      message.hidden = visible > 0;
+      message.textContent = visible ? "" : "No games match your search.";
     }
 
     async function loadGames() {
-      const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
       try {
-        const response = await fetch(apiUrl, {
-          headers: { "Accept": "application/vnd.github+json" }
+        // games.json is generated by GitHub Actions; no GitHub API call is made by visitors.
+        const response = await fetch("./games.json", { cache: "no-store" });
+        if (!response.ok) throw new Error(`Could not load games.json (HTTP ${response.status}).`);
+        const games = await response.json();
+
+        if (!Array.isArray(games)) throw new Error("games.json must contain a JSON array.");
+
+        grid.replaceChildren();
+        gameCards = [];
+
+        games.forEach((game, index) => {
+          if (!game || typeof game.name !== "string" || typeof game.path !== "string") return;
+
+          const link = document.createElement("a");
+          link.className = "game";
+          // Encode each path segment separately so spaces and punctuation work.
+          const encodedPath = game.path.split("/").map(encodeURIComponent).join("/");
+          link.href = `./${encodedPath}`;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.dataset.search = `${game.name} ${game.folder || ""}`.toLowerCase();
+
+          const number = document.createElement("span");
+          number.className = "number";
+          const leadingNumber = (game.folder || "").match(/^\d+/);
+          number.textContent = leadingNumber ? leadingNumber[0] : "🎮";
+
+          const details = document.createElement("span");
+          const name = document.createElement("span");
+          name.className = "game-name";
+          name.textContent = game.name;
+
+          const play = document.createElement("span");
+          play.className = "play";
+          play.textContent = "Open in new tab ↗";
+
+          details.append(name, play);
+          link.append(number, details);
+          grid.append(link);
+          gameCards.push(link);
         });
-        if (!response.ok) {
-          throw new Error(`GitHub API returned ${response.status}. Check the repository name, branch, and public access.`);
+
+        search.disabled = false;
+        if (gameCards.length === 0) {
+          count.textContent = "0 games";
+          message.hidden = false;
+          message.textContent = "No game folders containing HTML files were found. Check that the GitHub Actions workflow has run.";
+        } else {
+          message.hidden = true;
+          applySearch();
         }
-
-        const data = await response.json();
-        if (data.truncated) {
-          throw new Error("GitHub returned an incomplete file list because the repository tree is very large.");
-        }
-
-        // Find HTML files inside top-level folders. Prefer index.html in each folder.
-        const folders = new Map();
-        for (const item of data.tree || []) {
-          if (item.type !== "blob" || !/\.html?$/i.test(item.path)) continue;
-          const parts = item.path.split("/");
-          if (parts.length < 2) continue; // Ignore root-level HTML files.
-
-          const folder = parts[0];
-          const existing = folders.get(folder);
-          const candidate = { folder, htmlPath: item.path };
-          if (!existing || parts.slice(1).join("/").toLowerCase() === "index.html") {
-            folders.set(folder, candidate);
-          }
-        }
-
-        renderGames([...folders.values()]);
+        search.addEventListener("input", applySearch);
       } catch (error) {
-        count.textContent = "Could not load games";
-        message.textContent = `${error.message} Make sure the repository is public and GitHub Pages is enabled.`;
+        count.textContent = "Unable to load games";
+        message.hidden = false;
+        message.textContent = `${error.message} Make sure games.json exists in the repository root and GitHub Pages has deployed it.`;
       }
     }
 

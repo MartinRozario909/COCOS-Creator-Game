@@ -1,0 +1,81 @@
+name: Generate game list
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - games.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Generate games.json from game folders
+        shell: python
+        run: |
+          import json
+          import re
+          from pathlib import Path
+
+          root = Path(".")
+          games = []
+
+          # Scan each first-level folder. A folder is listed if it contains
+          # at least one .html or .htm file anywhere inside it.
+          ignored = {".git", ".github"}
+          for folder in root.iterdir():
+              if not folder.is_dir() or folder.name in ignored:
+                  continue
+
+              html_files = sorted(
+                  p for p in folder.rglob("*")
+                  if p.is_file() and p.suffix.lower() in {".html", ".htm"}
+                  and ".git" not in p.parts
+              )
+              if not html_files:
+                  continue
+
+              # Prefer the game's top-level index.html, otherwise use the
+              # first HTML file found in the folder.
+              top_index = folder / "index.html"
+              chosen = top_index if top_index.is_file() else html_files[0]
+
+              name = re.sub(r"^\d+[\s._-]*", "", folder.name)
+              name = re.sub(r"[-_]+", " ", name).strip() or folder.name
+
+              games.append({
+                  "name": name,
+                  "folder": folder.name,
+                  "path": chosen.as_posix() + ("/" if chosen.name.lower() == "index.html" else "")
+              })
+
+          def sort_key(game):
+              match = re.match(r"^(\d+)", game["folder"])
+              return (int(match.group(1)) if match else 10**9, game["folder"].lower())
+
+          games.sort(key=sort_key)
+          Path("games.json").write_text(
+              json.dumps(games, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8"
+          )
+          print(f"Generated games.json with {len(games)} game(s).")
+
+      - name: Commit updated game list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add games.json
+          if git diff --cached --quiet; then
+            echo "games.json is already up to date."
+          else
+            git commit -m "Update generated game list"
+            git push
+          fi
