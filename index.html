@@ -3,88 +3,55 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
   <title>My Game Collection</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b1220; --panel: #121d2e; --hover: #1a2940;
-      --text: #edf3ff; --muted: #9aabc3; --accent: #69a7ff; --border: #263750;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; padding: 48px 20px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      color: var(--text);
-      background: radial-gradient(circle at 15% 0%, rgba(62,116,205,.20), transparent 32rem), var(--bg);
-    }
-    .container { width: min(1050px, 100%); margin: 0 auto; }
-    header { margin-bottom: 30px; }
-    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .14em; font-size: .76rem; font-weight: 750; }
-    h1 { margin: 8px 0; font-size: clamp(2rem, 5vw, 3.2rem); }
-    .intro { color: var(--muted); margin: 0; line-height: 1.6; }
-    .toolbar { display: flex; gap: 12px; margin: 24px 0; flex-wrap: wrap; align-items: center; }
-    input {
-      flex: 1 1 260px; min-width: 0; padding: 13px 15px;
-      border: 1px solid var(--border); border-radius: 12px;
-      background: var(--panel); color: var(--text); font: inherit; outline: none;
-    }
-    input:focus { border-color: var(--accent); }
-    .count, .status { color: var(--muted); font-size: .9rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 14px; }
-    .game {
-      display: flex; align-items: center; gap: 14px; min-height: 92px; padding: 17px;
-      border: 1px solid var(--border); border-radius: 16px; background: rgba(18,29,46,.92);
-      color: inherit; text-decoration: none; transition: transform .16s, background .16s, border-color .16s;
-    }
-    .game:hover { transform: translateY(-3px); background: var(--hover); border-color: #4779b7; }
-    .number {
-      display: grid; place-items: center; flex: 0 0 44px; height: 44px;
-      border-radius: 12px; background: #203653; color: #b9d7ff; font-weight: 800;
-    }
-    .game-name { font-weight: 700; line-height: 1.35; }
-    .play { display: block; margin-top: 5px; color: var(--muted); font-size: .82rem; }
-    .message { padding: 24px; text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: 14px; }
-    footer { margin-top: 34px; color: var(--muted); font-size: .85rem; text-align: center; }
-    [hidden] { display: none !important; }
+    :root { color-scheme: dark; --bg:#0b1220; --panel:#121d2e; --hover:#1a2940; --text:#edf3ff; --muted:#9aabc3; --accent:#69a7ff; --border:#263750; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:48px 20px; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:var(--text); background:radial-gradient(circle at 15% 0%,rgba(62,116,205,.20),transparent 32rem),var(--bg); }
+    .container { width:min(1050px,100%); margin:0 auto; }
+    .eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:.14em; font-size:.76rem; font-weight:750; }
+    h1 { margin:8px 0; font-size:clamp(2rem,5vw,3.2rem); }
+    .intro,.count,.play,footer { color:var(--muted); }
+    .toolbar { display:flex; gap:12px; margin:24px 0; flex-wrap:wrap; }
+    input { flex:1 1 260px; min-width:0; padding:13px 15px; border:1px solid var(--border); border-radius:12px; background:var(--panel); color:var(--text); font:inherit; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(225px,1fr)); gap:14px; }
+    .game { display:flex; align-items:center; gap:14px; min-height:92px; padding:17px; border:1px solid var(--border); border-radius:16px; background:var(--panel); color:inherit; text-decoration:none; }
+    .game:hover { transform:translateY(-3px); background:var(--hover); border-color:#4779b7; }
+    .number { display:grid; place-items:center; flex:0 0 44px; height:44px; border-radius:12px; background:#203653; color:#b9d7ff; font-weight:800; }
+    .game-name { font-weight:700; }
+    .play { display:block; margin-top:5px; font-size:.82rem; }
+    .message { padding:24px; text-align:center; color:var(--muted); border:1px dashed var(--border); border-radius:14px; }
+    footer { margin-top:34px; font-size:.85rem; text-align:center; }
+    [hidden] { display:none !important; }
   </style>
 </head>
 <body>
   <main class="container">
-    <header>
-      <div class="eyebrow">Game collection</div>
-      <h1>Choose a game</h1>
-      <p class="intro">Choose a game below. Each game opens in a new browser tab.</p>
-    </header>
-
+    <div class="eyebrow">Game collection</div>
+    <h1>Choose a game</h1>
+    <p class="intro">Select a game to open it in a new browser tab.</p>
     <div class="toolbar">
       <input id="search" type="search" placeholder="Search games..." aria-label="Search games" disabled>
-      <span class="count" id="count" aria-live="polite">Loading games…</span>
+      <span class="count" id="count">Loading games…</span>
     </div>
-
     <section class="grid" id="games" aria-label="Available games"></section>
     <div class="message" id="message" role="status">Loading your game list…</div>
     <footer>Hosted with GitHub Pages</footer>
   </main>
-
   <script>
     const grid = document.getElementById("games");
     const message = document.getElementById("message");
     const search = document.getElementById("search");
     const count = document.getElementById("count");
-    let gameCards = [];
+    let cards = [];
 
-    function displayName(folder) {
-      return folder.replace(/^\d+[\s._-]*/, "").replace(/[-_]+/g, " ").trim() || folder;
-    }
-
-    function applySearch() {
+    function filterGames() {
       const query = search.value.trim().toLowerCase();
       let visible = 0;
-      for (const card of gameCards) {
-        const matches = card.dataset.search.includes(query);
-        card.hidden = !matches;
-        if (matches) visible++;
+      for (const card of cards) {
+        const match = card.dataset.search.includes(query);
+        card.hidden = !match;
+        if (match) visible++;
       }
       count.textContent = `${visible} game${visible === 1 ? "" : "s"}`;
       message.hidden = visible > 0;
@@ -93,65 +60,53 @@
 
     async function loadGames() {
       try {
-        // games.json is generated by GitHub Actions; no GitHub API call is made by visitors.
         const response = await fetch("./games.json", { cache: "no-store" });
-        if (!response.ok) throw new Error(`Could not load games.json (HTTP ${response.status}).`);
+        if (!response.ok) throw new Error(`games.json returned HTTP ${response.status}`);
         const games = await response.json();
-
         if (!Array.isArray(games)) throw new Error("games.json must contain a JSON array.");
 
-        grid.replaceChildren();
-        gameCards = [];
-
-        games.forEach((game, index) => {
-          if (!game || typeof game.name !== "string" || typeof game.path !== "string") return;
+        for (const game of games) {
+          if (!game || typeof game.name !== "string" || typeof game.path !== "string") continue;
 
           const link = document.createElement("a");
           link.className = "game";
-          // Encode each path segment separately so spaces and punctuation work.
-          const encodedPath = game.path.split("/").map(encodeURIComponent).join("/");
-          link.href = `./${encodedPath}`;
+          // game.path is a repository-relative path to the actual HTML file.
+          link.href = "./" + game.path.split("/").map(encodeURIComponent).join("/");
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           link.dataset.search = `${game.name} ${game.folder || ""}`.toLowerCase();
 
-          const number = document.createElement("span");
-          number.className = "number";
-          const leadingNumber = (game.folder || "").match(/^\d+/);
-          number.textContent = leadingNumber ? leadingNumber[0] : "🎮";
+          const badge = document.createElement("span");
+          badge.className = "number";
+          badge.textContent = (game.folder || "").match(/^\d+/)?.[0] || "🎮";
 
           const details = document.createElement("span");
           const name = document.createElement("span");
           name.className = "game-name";
           name.textContent = game.name;
-
           const play = document.createElement("span");
           play.className = "play";
           play.textContent = "Open in new tab ↗";
-
           details.append(name, play);
-          link.append(number, details);
+          link.append(badge, details);
           grid.append(link);
-          gameCards.push(link);
-        });
+          cards.push(link);
+        }
 
         search.disabled = false;
-        if (gameCards.length === 0) {
+        search.addEventListener("input", filterGames);
+        if (!cards.length) {
           count.textContent = "0 games";
+          message.textContent = "No game folders containing HTML files were found.";
           message.hidden = false;
-          message.textContent = "No game folders containing HTML files were found. Check that the GitHub Actions workflow has run.";
         } else {
-          message.hidden = true;
-          applySearch();
+          filterGames();
         }
-        search.addEventListener("input", applySearch);
       } catch (error) {
         count.textContent = "Unable to load games";
-        message.hidden = false;
-        message.textContent = `${error.message} Make sure games.json exists in the repository root and GitHub Pages has deployed it.`;
+        message.textContent = `${error.message}. Check that games.json exists in the repository root and GitHub Pages has deployed it.`;
       }
     }
-
     loadGames();
   </script>
 </body>

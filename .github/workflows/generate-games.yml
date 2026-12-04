@@ -27,24 +27,22 @@ jobs:
 
           root = Path(".")
           games = []
-
-          # Scan each first-level folder. A folder is listed if it contains
-          # at least one .html or .htm file anywhere inside it.
           ignored = {".git", ".github"}
+
           for folder in root.iterdir():
               if not folder.is_dir() or folder.name in ignored:
                   continue
 
               html_files = sorted(
                   p for p in folder.rglob("*")
-                  if p.is_file() and p.suffix.lower() in {".html", ".htm"}
+                  if p.is_file()
+                  and p.suffix.lower() in {".html", ".htm"}
                   and ".git" not in p.parts
               )
               if not html_files:
                   continue
 
-              # Prefer the game's top-level index.html, otherwise use the
-              # first HTML file found in the folder.
+              # Prefer index.html at the game-folder root.
               top_index = folder / "index.html"
               chosen = top_index if top_index.is_file() else html_files[0]
 
@@ -54,7 +52,9 @@ jobs:
               games.append({
                   "name": name,
                   "folder": folder.name,
-                  "path": chosen.as_posix() + ("/" if chosen.name.lower() == "index.html" else "")
+                  # Always store the exact HTML file path.
+                  # Do NOT append a slash after index.html.
+                  "path": chosen.as_posix()
               })
 
           def sort_key(game):
@@ -67,6 +67,8 @@ jobs:
               encoding="utf-8"
           )
           print(f"Generated games.json with {len(games)} game(s).")
+          for game in games:
+              print(f"- {game['name']}: {game['path']}")
 
       - name: Commit updated game list
         run: |
@@ -76,6 +78,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "games.json is already up to date."
           else
-            git commit -m "Update generated game list"
+            git commit -m "Fix generated game paths"
             git push
           fi
