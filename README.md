@@ -37,7 +37,11 @@ Put the Cocos web build in a new folder inside `public/games/`:
 public/games/27. My New Game/
   index.html
   assets/
+  screenshots/
+    sc1.png
+    sc2.png
 ```
+- Screenshots are optional. Name them `sc1`, `sc2`, ... (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif` or `.avif`). The card shows them in number order and switches every 3 seconds when there is more than one. With no screenshots, the card shows a placeholder.
 - A folder is listed if it contains at least one `.html` or `.htm` file.
 - The launcher links to the folder's top-level `index.html`, or else the first HTML file found.
 - A leading number (`27.`) sets the sort order and is removed from the display name.

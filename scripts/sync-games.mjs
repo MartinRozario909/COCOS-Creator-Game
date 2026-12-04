@@ -25,6 +25,19 @@ function displayName(folder) {
   return folder.replace(/^\d+[\s._-]*/, '').replace(/[-_]+/g, ' ').trim() || folder;
 }
 
+// Screenshots live in <game>/screenshots/ and are named sc1, sc2, ... (any common image type).
+const SCREENSHOT_PATTERN = /^sc(\d+)\.(png|jpe?g|webp|gif|avif)$/i;
+
+function findScreenshots(folderPath) {
+  const dir = path.join(folderPath, 'screenshots');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true })
+    .filter(entry => entry.isFile() && SCREENSHOT_PATTERN.test(entry.name))
+    .map(entry => ({ name: entry.name, n: Number(entry.name.match(SCREENSHOT_PATTERN)[1]) }))
+    .sort((a, b) => a.n - b.n)
+    .map(({ name }) => path.relative(publicDir, path.join(dir, name)).split(path.sep).join('/'));
+}
+
 function folderNumber(folder) {
   return Number(folder.match(/^\d+/)?.[0] ?? Number.MAX_SAFE_INTEGER);
 }
@@ -47,6 +60,7 @@ for (const entry of fs.readdirSync(gamesDir, { withFileTypes: true })) {
     folder,
     // Path relative to public/, e.g. "games/1. Corn Harvestor/index.html".
     path: path.relative(publicDir, chosen).split(path.sep).join('/'),
+    screenshots: findScreenshots(folderPath),
   });
 }
 

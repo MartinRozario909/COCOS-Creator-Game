@@ -18,9 +18,23 @@ h1 { margin:8px 0; font-size:clamp(2rem,5vw,3.2rem); }
 input { flex:1 1 260px; min-width:0; padding:13px 15px; border:1px solid var(--border); border-radius:12px; outline:none; background:var(--panel); color:var(--text); font:inherit; }
 input:focus { border-color:var(--accent); }
 .count, footer { color:var(--muted); font-size:.9rem; }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(225px,1fr)); gap:14px; }
-.game { display:flex; align-items:center; gap:14px; min-height:92px; padding:17px; border:1px solid var(--border); border-radius:16px; background:rgba(18,29,46,.92); color:inherit; text-decoration:none; transition:transform .16s,background .16s,border-color .16s; }
-.game:hover { transform:translateY(-3px); background:var(--hover); border-color:#4779b7; }
+/* Three cards per row; fewer on narrow screens. */
+.grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+@media (max-width:860px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:540px) { .grid { grid-template-columns:1fr; } }
+
+.game { position:relative; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--border); border-radius:16px; background:rgba(18,29,46,.92); color:inherit; text-decoration:none; transition:transform .2s ease,box-shadow .2s ease,background .2s,border-color .2s; }
+.game:hover, .game:focus-visible { z-index:1; transform:scale(1.04); background:var(--hover); border-color:#4779b7; box-shadow:0 14px 34px rgba(0,0,0,.45); outline:none; }
+
+/* Thumbnail: blurred copy of the current screenshot fills the frame; the screenshot itself is fully visible on top. */
+.thumb { position:relative; display:block; aspect-ratio:16/10; overflow:hidden; background:#0e1828; border-bottom:1px solid var(--border); }
+.thumb::before { content:""; position:absolute; inset:-20px; background:var(--shot) center/cover no-repeat; filter:blur(18px) brightness(.55); transition:background-image .6s; }
+.shot { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .6s ease; }
+.shot.active { opacity:1; }
+.thumb-empty { display:grid; place-items:center; background:linear-gradient(135deg,#1b2d48,#0f1a2b); }
+.thumb-placeholder { font-size:2.6rem; opacity:.5; }
+
+.info { display:flex; align-items:center; gap:14px; padding:14px 16px; }
 .number { display:grid; place-items:center; flex:0 0 44px; height:44px; border-radius:12px; background:#203653; color:#b9d7ff; font-weight:800; }
 .game-name { font-weight:700; line-height:1.35; }
 .play { display:block; margin-top:5px; color:var(--muted); font-size:.82rem; }
