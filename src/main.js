@@ -4,8 +4,7 @@ document.querySelector('#app').innerHTML = `
   <main class="container">
     <header>
       <div class="eyebrow">Game collection</div>
-      <h1>Choose a game</h1>
-      <p class="intro">Select a game below. Each game opens in a new browser tab.</p>
+      <h1>Play my game</h1>
     </header>
     <div class="toolbar">
       <input id="search" type="search" placeholder="Search games..." aria-label="Search games" disabled>
