@@ -23,84 +23,38 @@
       padding: 48px 20px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       color: var(--text);
-      background:
-        radial-gradient(circle at 15% 0%, rgba(62, 116, 205, .20), transparent 32rem),
-        var(--bg);
+      background: radial-gradient(circle at 15% 0%, rgba(62,116,205,.20), transparent 32rem), var(--bg);
     }
     .container { width: min(1050px, 100%); margin: 0 auto; }
     header { margin-bottom: 30px; }
-    .eyebrow {
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: .14em;
-      font-size: .76rem;
-      font-weight: 750;
-    }
+    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .14em; font-size: .76rem; font-weight: 750; }
     h1 { margin: 8px 0; font-size: clamp(2rem, 5vw, 3.2rem); }
     .intro { color: var(--muted); margin: 0; line-height: 1.6; }
-    .toolbar {
-      display: flex;
-      gap: 12px;
-      margin: 24px 0;
-      flex-wrap: wrap;
-    }
+    .toolbar { display: flex; gap: 12px; margin: 24px 0; flex-wrap: wrap; align-items: center; }
     input {
-      flex: 1 1 260px;
-      min-width: 0;
-      padding: 13px 15px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--panel);
-      color: var(--text);
-      font: inherit;
-      outline: none;
+      flex: 1 1 260px; min-width: 0; padding: 13px 15px;
+      border: 1px solid var(--border); border-radius: 12px;
+      background: var(--panel); color: var(--text); font: inherit; outline: none;
     }
     input:focus { border-color: var(--accent); }
-    .count { color: var(--muted); align-self: center; font-size: .9rem; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-      gap: 14px;
-    }
+    .count, .status { color: var(--muted); font-size: .9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 14px; }
     .game {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-height: 92px;
-      padding: 17px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: rgba(18, 29, 46, .92);
-      color: inherit;
-      text-decoration: none;
+      display: flex; align-items: center; gap: 14px; min-height: 92px; padding: 17px;
+      border: 1px solid var(--border); border-radius: 16px;
+      background: rgba(18,29,46,.92); color: inherit; text-decoration: none;
       transition: transform .16s ease, background .16s ease, border-color .16s ease;
     }
-    .game:hover {
-      transform: translateY(-3px);
-      background: var(--panel-hover);
-      border-color: #4779b7;
-    }
+    .game:hover { transform: translateY(-3px); background: var(--panel-hover); border-color: #4779b7; }
     .number {
-      display: grid;
-      place-items: center;
-      flex: 0 0 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: #203653;
-      color: #b9d7ff;
-      font-weight: 800;
+      display: grid; place-items: center; flex: 0 0 44px; height: 44px;
+      border-radius: 12px; background: #203653; color: #b9d7ff; font-weight: 800;
     }
     .game-name { font-weight: 700; line-height: 1.35; }
     .play { display: block; margin-top: 5px; color: var(--muted); font-size: .82rem; }
-    .empty {
-      display: none;
-      padding: 30px;
-      text-align: center;
-      color: var(--muted);
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-    }
+    .message { padding: 24px; text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: 14px; }
     footer { margin-top: 34px; color: var(--muted); font-size: .85rem; text-align: center; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
@@ -108,58 +62,126 @@
     <header>
       <div class="eyebrow">Game collection</div>
       <h1>Choose a game</h1>
-      <p class="intro">Select any game below to launch it in your browser.</p>
+      <p class="intro">Games are detected automatically from this GitHub repository. Select a game to open it in a new tab.</p>
     </header>
 
     <div class="toolbar">
-      <input id="search" type="search" placeholder="Search games..." aria-label="Search games">
-      <span class="count" id="count" aria-live="polite"></span>
+      <input id="search" type="search" placeholder="Search games..." aria-label="Search games" disabled>
+      <span class="count" id="count" aria-live="polite">Loading games…</span>
     </div>
 
-    <section class="grid" id="games" aria-label="Available games">
-      <!-- Each link points to that game's folder. Add more game cards by copying one line. -->
-      <a class="game" href="./1.%20Corn%20Harvestor/"><span class="number">1</span><span><span class="game-name">Corn Harvestor</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./2.%20Mini%20Farm%20Trader/"><span class="number">2</span><span><span class="game-name">Mini Farm Trader</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./10.%20Clean%20The%20Cafe/"><span class="number">10</span><span><span class="game-name">Clean The Cafe</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./11.%20LG%20Western%20Harvest/"><span class="number">11</span><span><span class="game-name">LG Western Harvest</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./12.%20DC%20Simple%20Tutorial/"><span class="number">12</span><span><span class="game-name">DC Simple Tutorial</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./13.%20M%20Fix%20the%20Habitat/"><span class="number">13</span><span><span class="game-name">M Fix the Habitat</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./14.%20M%20Simulation%20Farm/"><span class="number">14</span><span><span class="game-name">M Simulation Farm</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./15.%20Color%20Flow/"><span class="number">15</span><span><span class="game-name">Color Flow</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./16.%20Dot%20Flow/"><span class="number">16</span><span><span class="game-name">Dot Flow</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./17.%20Connect%20Clues/"><span class="number">17</span><span><span class="game-name">Connect Clues</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./18.%20Pinata/"><span class="number">18</span><span><span class="game-name">Pinata</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./19.%20Dice%20Roll%20Egg%20Hatch/"><span class="number">19</span><span><span class="game-name">Dice Roll Egg Hatch</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./20.%20DiceRoll%20LongForm/"><span class="number">20</span><span><span class="game-name">DiceRoll LongForm</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./21.%20DiceRoll%20LongForm%20V2/"><span class="number">21</span><span><span class="game-name">DiceRoll LongForm V2</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./22.%20Dice%20Healing/"><span class="number">22</span><span><span class="game-name">Dice Healing</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./23.%20Dice%20Healing%20Longer/"><span class="number">23</span><span><span class="game-name">Dice Healing Longer</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./24.%20Dice%20Tap%20Pup/"><span class="number">24</span><span><span class="game-name">Dice Tap Pup</span><span class="play">Play game ↗</span></span></a>
-      <a class="game" href="./25.%20Dice%20One%20Tap/"><span class="number">25</span><span><span class="game-name">Dice One Tap</span><span class="play">Play game ↗</span></span></a>
-    </section>
-    <div class="empty" id="empty">No games match your search.</div>
+    <section class="grid" id="games" aria-label="Available games"></section>
+    <div class="message" id="message" role="status">Checking the repository for HTML games…</div>
     <footer>Hosted with GitHub Pages</footer>
   </main>
 
   <script>
-    const search = document.getElementById('search');
-    const cards = [...document.querySelectorAll('.game')];
-    const count = document.getElementById('count');
-    const empty = document.getElementById('empty');
+    // Repository settings
+    const OWNER = "MartinRozario909";
+    const REPO = "COCOS-Creator-Game";
+    const BRANCH = "main";
 
-    function filterGames() {
-      const query = search.value.trim().toLowerCase();
-      let visible = 0;
-      cards.forEach(card => {
-        const matches = card.textContent.toLowerCase().includes(query);
-        card.hidden = !matches;
-        if (matches) visible++;
-      });
-      count.textContent = `${visible} game${visible === 1 ? '' : 's'}`;
-      empty.style.display = visible ? 'none' : 'block';
+    const grid = document.getElementById("games");
+    const message = document.getElementById("message");
+    const search = document.getElementById("search");
+    const count = document.getElementById("count");
+
+    function prettyName(folder) {
+      // Remove a leading number and punctuation, then make the name readable.
+      return folder.replace(/^\d+[\s._-]*/, "").replace(/[-_]+/g, " ").trim() || folder;
     }
-    search.addEventListener('input', filterGames);
-    filterGames();
+
+    function renderGames(games) {
+      grid.replaceChildren();
+
+      games.sort((a, b) => {
+        const aNum = Number((a.folder.match(/^\d+/) || [])[0] || 0);
+        const bNum = Number((b.folder.match(/^\d+/) || [])[0] || 0);
+        return aNum - bNum || a.folder.localeCompare(b.folder);
+      });
+
+      for (const game of games) {
+        const link = document.createElement("a");
+        link.className = "game";
+        link.href = `https://${OWNER.toLowerCase()}.github.io/${REPO}/${game.htmlPath
+          .split("/").map(encodeURIComponent).join("/")}`;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        const number = document.createElement("span");
+        number.className = "number";
+        number.textContent = (game.folder.match(/^\d+/) || ["🎮"])[0];
+
+        const details = document.createElement("span");
+        const name = document.createElement("span");
+        name.className = "game-name";
+        name.textContent = prettyName(game.folder);
+
+        const play = document.createElement("span");
+        play.className = "play";
+        play.textContent = "Open in new tab ↗";
+
+        details.append(name, play);
+        link.append(number, details);
+        grid.append(link);
+      }
+
+      search.disabled = false;
+      count.textContent = `${games.length} game${games.length === 1 ? "" : "s"} found`;
+      message.hidden = games.length > 0;
+      message.textContent = games.length ? "" : "No HTML games were found in the repository folders.";
+      search.addEventListener("input", () => {
+        const query = search.value.trim().toLowerCase();
+        let visible = 0;
+        for (const card of grid.querySelectorAll(".game")) {
+          const matches = card.textContent.toLowerCase().includes(query);
+          card.hidden = !matches;
+          if (matches) visible++;
+        }
+        count.textContent = `${visible} game${visible === 1 ? "" : "s"}`;
+        message.hidden = visible > 0;
+        message.textContent = visible ? "" : "No games match your search.";
+      });
+    }
+
+    async function loadGames() {
+      const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
+      try {
+        const response = await fetch(apiUrl, {
+          headers: { "Accept": "application/vnd.github+json" }
+        });
+        if (!response.ok) {
+          throw new Error(`GitHub API returned ${response.status}. Check the repository name, branch, and public access.`);
+        }
+
+        const data = await response.json();
+        if (data.truncated) {
+          throw new Error("GitHub returned an incomplete file list because the repository tree is very large.");
+        }
+
+        // Find HTML files inside top-level folders. Prefer index.html in each folder.
+        const folders = new Map();
+        for (const item of data.tree || []) {
+          if (item.type !== "blob" || !/\.html?$/i.test(item.path)) continue;
+          const parts = item.path.split("/");
+          if (parts.length < 2) continue; // Ignore root-level HTML files.
+
+          const folder = parts[0];
+          const existing = folders.get(folder);
+          const candidate = { folder, htmlPath: item.path };
+          if (!existing || parts.slice(1).join("/").toLowerCase() === "index.html") {
+            folders.set(folder, candidate);
+          }
+        }
+
+        renderGames([...folders.values()]);
+      } catch (error) {
+        count.textContent = "Could not load games";
+        message.textContent = `${error.message} Make sure the repository is public and GitHub Pages is enabled.`;
+      }
+    }
+
+    loadGames();
   </script>
 </body>
 </html>
